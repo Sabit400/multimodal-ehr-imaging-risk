@@ -23,7 +23,7 @@ fully recover a label driven by both components. Results characterize the
 multimodal fusion + explainability methodology, not real diagnostic
 performance.
 
-Author: Sabit Md Asad (project pipeline authored with Claude)
+Author: Sabit Md Asad
 """
 
 import numpy as np
