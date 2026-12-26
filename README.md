@@ -1,5 +1,8 @@
 # Explainable Multimodal EHR + Imaging Risk Prediction System
 
+[![Tests](https://github.com/Sabit400/multimodal-ehr-imaging-risk/actions/workflows/tests.yml/badge.svg)](https://github.com/Sabit400/multimodal-ehr-imaging-risk/actions/workflows/tests.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 **Status:** Independent ongoing research / applied project. Not yet submitted for peer review.
 
 **Author:** Sabit Md Asad ([sabitpe97.com](https://sabitpe97.com) · [GitHub](https://github.com/Sabit400) · [ResearchGate](https://researchgate.net/profile/Sabit-Md-Asad-2))
@@ -93,13 +96,10 @@ Full metrics: [`results/metrics.json`](results/metrics.json) ·
 Confusion matrix: [`results/confusion_matrix.png`](results/confusion_matrix.png) ·
 ROC curve: [`results/roc_curve.png`](results/roc_curve.png)
 
-The class-weighted loss was chosen deliberately: an earlier unweighted
-version reached a higher raw accuracy (78.6%) but only 40% recall on the
-High Risk class. Since missing a high-risk case is generally more costly
-than a false alarm in a risk-screening context, the class-weighted version
-(66% High Risk recall, 77.2% accuracy) is the one reported as the primary
-result — a deliberate, documented trade-off rather than an accuracy-maximizing
-default.
+The loss is class-weighted because a missed high-risk case is usually more costly
+than a false alarm. This trades some accuracy for recall: always predicting "Low
+Risk" would score 73.6% accuracy but find no high-risk cases, so read accuracy
+together with recall and ROC-AUC.
 
 ### Modality ablation — evidence that fusion adds value
 
@@ -116,6 +116,18 @@ consistent with the two-component data design described above: each
 modality alone only reveals half of the underlying risk signal.
 Full data: [`results/ablation_results.json`](results/ablation_results.json).
 
+**How stable is this?** The table is one training run (seed 42). Three more seeds,
+run on 2026-12-25 with the same data split, gave a smaller average gain:
+
+| Seed | EHR only (accuracy / AUC) | Imaging only | Fusion | Accuracy gain |
+|---|---|---|---|---|
+| 1 | 69.2% / 0.747 | 61.9% / 0.684 | 76.6% / 0.823 | +7.4 pp |
+| 2 | 69.7% / 0.746 | 67.7% / 0.684 | 74.3% / 0.821 | +4.6 pp |
+| 3 | 69.9% / 0.746 | 67.1% / 0.685 | 73.9% / 0.816 | +4.0 pp |
+
+Fusion was best in every run, and its ROC-AUC advantage (about 0.07) was steadier
+than its accuracy advantage.
+
 ### Explainability
 
 **SHAP (EHR branch):** SpO2, heart rate, and respiratory rate are the three
@@ -124,11 +136,10 @@ consistent with a pulmonary/systemic risk indicator.
 
 ![SHAP EHR summary](results/shap_ehr_summary.png)
 
-**Grad-CAM (imaging branch):** for correctly-classified High Risk cases, the
-imaging branch's attention consistently localizes onto the high-intensity
-opacity regions the data generator used to encode structural risk —
-verifiable, honest evidence that the imaging branch learned the intended
-signal rather than an unrelated shortcut.
+**Grad-CAM (imaging branch):** in the four High Risk examples below, the
+heatmap centers on the bright regions the data generator used to encode
+structural risk. This suggests the imaging branch uses the intended signal, but
+four examples are an illustration, not a measurement.
 
 ![Grad-CAM examples](results/gradcam_examples.png)
 
@@ -139,7 +150,7 @@ multimodal-ehr-imaging-risk/
 ├── data/
 │   ├── generate_data.py         # synthetic EHR + imaging dataset generator
 │   ├── ehr_records.csv           # generated EHR data (4,000 records)
-│   ├── images.npy                # generated imaging proxies (4000, 64, 64)
+│   ├── images.npy                # imaging proxies, created by generate_data.py
 │   └── sample_images_preview.png
 ├── src/
 │   ├── preprocessing.py          # scaling, paired train/test split
@@ -154,14 +165,21 @@ multimodal-ehr-imaging-risk/
 ├── prototype/
 │   └── app.py                     # FastAPI multimodal prediction + explanation service
 ├── results/                       # generated metrics, plots, serialized model
+├── tests/                      # pytest suite, also run on GitHub
 ├── requirements.txt
+├── requirements-dev.txt         # adds the test tools
 └── README.md
 ```
 
 ## Running it yourself
 
+The image array and test tensors (16 MB each) are not stored here. Steps 1 and 2
+create them.
+
 ```bash
-pip install -r requirements.txt
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements-dev.txt
+python -m pytest
 
 # 1. Generate the synthetic paired dataset
 python data/generate_data.py
@@ -213,4 +231,6 @@ and dual explainability — rather than a replication of any specific
 published study. All code, data generation, and results in this repository
 are original work produced for this project.
 
+## License
 
+[MIT](LICENSE)
