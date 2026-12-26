@@ -1,0 +1,6 @@
+{
+  "ehr_only_accuracy": 0.692,
+  "imaging_only_accuracy": 0.693,
+  "fusion_accuracy": 0.772,
+  "fusion_gain_over_best_single_modality": 0.079
+}

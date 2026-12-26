@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.DS_Store
+venv/
+.env
+.venv/
+.pytest_cache/
+
+# Large files recreated by data/generate_data.py and src/train.py
+data/images.npy
+results/test_tensors.pt
